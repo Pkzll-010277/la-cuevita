@@ -3,6 +3,9 @@
 
   const TELEFONO_WHATSAPP = "5356382909";
   const TELEFONO_SMS = "+5356382909";
+  const CSV_URL = "./data/productos.csv";
+  const CSV_TIMEOUT_MS = 6000;
+
   const STORAGE_KEY = "lacuevita_carrito_v1";
   const STORAGE_DATOS = "lacuevita_datos_entrega_v1";
   const STORAGE_PENDIENTE = "lacuevita_pedido_pendiente_v1";
@@ -23,6 +26,12 @@
   const $ = (id) => document.getElementById(id);
   const esMobile = () => window.matchMedia('(max-width: 1023px)').matches;
   const fmtPrecio = (n) => '$' + Number(n).toLocaleString('es-ES');
+
+  function esConexionMuyLenta() {
+    const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (!c) return false;
+    return ['slow-2g', '2g'].includes(c.effectiveType);
+  }
 
   function escaparHTML(str) {
     return String(str).replace(/[&<>"']/g, (c) => (
@@ -117,31 +126,37 @@
   // ===== TEMA =====
   function aplicarIconoTema() {
     const oscuro = document.documentElement.classList.contains('dark');
-    iconoTema.className = oscuro ? 'fa-solid fa-sun text-base text-[#ffde00]' : 'fa-solid fa-moon text-base';
-    btnTema.setAttribute('aria-label', oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+    if (iconoTema) {
+      iconoTema.className = oscuro ? 'fa-solid fa-sun text-base text-[#ffde00]' : 'fa-solid fa-moon text-base';
+    }
+    if (btnTema) {
+      btnTema.setAttribute('aria-label', oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+    }
   }
-  btnTema.addEventListener('click', () => {
-    const oscuro = document.documentElement.classList.toggle('dark');
-    try { localStorage.setItem('lacuevita_tema', oscuro ? 'dark' : 'light'); } catch (e) {}
-    aplicarIconoTema();
-  });
+  if (btnTema) {
+    btnTema.addEventListener('click', () => {
+      const oscuro = document.documentElement.classList.toggle('dark');
+      try { localStorage.setItem('lacuevita_tema', oscuro ? 'dark' : 'light'); } catch (e) {}
+      aplicarIconoTema();
+    });
+  }
   aplicarIconoTema();
 
   // ===== RED =====
   function actualizarEstadoRed() {
     const enLinea = navigator.onLine;
     if (enLinea) {
-      bannerOffline.classList.remove('visible');
-      estadoRedDot.className = 'w-2 h-2 rounded-full bg-green-500';
-      estadoRedTxt.textContent = 'En línea';
-      btnWhatsAppDesktopTxt.textContent = 'Enviar pedido por WhatsApp';
-      btnSheetWhatsAppTxt.textContent = 'Enviar pedido por WhatsApp';
+      bannerOffline?.classList.remove('visible');
+      if (estadoRedDot) estadoRedDot.className = 'w-2 h-2 rounded-full bg-green-500';
+      if (estadoRedTxt) estadoRedTxt.textContent = 'En línea';
+      if (btnWhatsAppDesktopTxt) btnWhatsAppDesktopTxt.textContent = 'Enviar pedido por WhatsApp';
+      if (btnSheetWhatsAppTxt) btnSheetWhatsAppTxt.textContent = 'Enviar pedido por WhatsApp';
     } else {
-      bannerOffline.classList.add('visible');
-      estadoRedDot.className = 'w-2 h-2 rounded-full bg-orange-500';
-      estadoRedTxt.textContent = 'Sin datos';
-      btnWhatsAppDesktopTxt.textContent = 'Sin datos · Usa SMS';
-      btnSheetWhatsAppTxt.textContent = 'Sin datos · Usa SMS';
+      bannerOffline?.classList.add('visible');
+      if (estadoRedDot) estadoRedDot.className = 'w-2 h-2 rounded-full bg-orange-500';
+      if (estadoRedTxt) estadoRedTxt.textContent = 'Sin datos';
+      if (btnWhatsAppDesktopTxt) btnWhatsAppDesktopTxt.textContent = 'Sin datos · Usa SMS';
+      if (btnSheetWhatsAppTxt) btnSheetWhatsAppTxt.textContent = 'Sin datos · Usa SMS';
     }
   }
   window.addEventListener('online', () => { actualizarEstadoRed(); verificarPedidoPendiente(); });
@@ -154,29 +169,35 @@
   }
   function limpiarPedidoPendiente() {
     try { localStorage.removeItem(STORAGE_PENDIENTE); } catch (e) {}
-    bannerPendiente.classList.remove('visible');
+    bannerPendiente?.classList.remove('visible');
   }
   function verificarPedidoPendiente() {
     try {
       const raw = localStorage.getItem(STORAGE_PENDIENTE);
-      if (!raw) return;
+      if (!raw || !bannerPendiente) return;
       const data = JSON.parse(raw);
       if (!data || !data.mensaje) return;
 
-      bannerPendienteTxt.textContent = navigator.onLine
-        ? 'Pedido preparado. Puedes abrir WhatsApp o confirmar que ya lo enviaste.'
-        : 'Pedido preparado y guardado en este dispositivo.';
+      if (bannerPendienteTxt) {
+        bannerPendienteTxt.textContent = navigator.onLine
+          ? 'Pedido preparado. Puedes abrir WhatsApp o confirmar que ya lo enviaste.'
+          : 'Pedido preparado y guardado en este dispositivo.';
+      }
       bannerPendiente.classList.add('visible');
-      bannerPendienteBtn.disabled = !navigator.onLine;
-      bannerPendienteBtn.classList.toggle('opacity-50', !navigator.onLine);
-      bannerPendienteBtn.onclick = () => {
-        if (!navigator.onLine) return;
-        window.open(`https://wa.me/${TELEFONO_WHATSAPP}?text=${encodeURIComponent(data.mensaje)}`, '_blank', 'noopener,noreferrer');
-      };
-      bannerPendienteConfirmBtn.onclick = () => {
-        limpiarPedidoPendiente();
-        mostrarToast('Aviso de pedido cerrado.');
-      };
+      if (bannerPendienteBtn) {
+        bannerPendienteBtn.disabled = !navigator.onLine;
+        bannerPendienteBtn.classList.toggle('opacity-50', !navigator.onLine);
+        bannerPendienteBtn.onclick = () => {
+          if (!navigator.onLine) return;
+          window.open(`https://wa.me/${TELEFONO_WHATSAPP}?text=${encodeURIComponent(data.mensaje)}`, '_blank', 'noopener,noreferrer');
+        };
+      }
+      if (bannerPendienteConfirmBtn) {
+        bannerPendienteConfirmBtn.onclick = () => {
+          limpiarPedidoPendiente();
+          mostrarToast('Aviso de pedido cerrado.');
+        };
+      }
     } catch (e) {}
   }
 
@@ -215,21 +236,25 @@
   }
 
   function ocultarToast() {
+    if (!toast) return;
     toast.classList.remove('show', 'opacity-100', 'pointer-events-auto');
     toast.classList.add('opacity-0', 'pointer-events-none');
   }
   function mostrarToast(mensaje, opciones = {}) {
+    if (!toast || !toastMsg) return;
     toastMsg.textContent = mensaje;
-    if (opciones.accionTexto) {
-      toastAccion.textContent = opciones.accionTexto;
-      toastAccion.classList.remove('hidden');
-      toastAccion.onclick = () => {
-        if (typeof opciones.onAccion === 'function') opciones.onAccion();
-        ocultarToast();
-      };
-    } else {
-      toastAccion.classList.add('hidden');
-      toastAccion.onclick = null;
+    if (toastAccion) {
+      if (opciones.accionTexto) {
+        toastAccion.textContent = opciones.accionTexto;
+        toastAccion.classList.remove('hidden');
+        toastAccion.onclick = () => {
+          if (typeof opciones.onAccion === 'function') opciones.onAccion();
+          ocultarToast();
+        };
+      } else {
+        toastAccion.classList.add('hidden');
+        toastAccion.onclick = null;
+      }
     }
     toast.classList.remove('opacity-0', 'pointer-events-none');
     toast.classList.add('show', 'opacity-100', 'pointer-events-auto');
@@ -239,7 +264,7 @@
 
   // ===== BOTTOM SHEET =====
   function abrirSheet() {
-    if (!esMobile()) return;
+    if (!esMobile() || !bottomSheet || !bottomSheetBackdrop) return;
     sheetAbierto = true;
     bottomSheetBackdrop.classList.remove('opacity-0', 'pointer-events-none');
     bottomSheetBackdrop.classList.add('opacity-100');
@@ -247,32 +272,36 @@
     document.body.classList.add('no-scroll');
   }
   function cerrarSheet() {
+    if (!bottomSheet || !bottomSheetBackdrop) return;
     sheetAbierto = false;
     bottomSheetBackdrop.classList.add('opacity-0', 'pointer-events-none');
     bottomSheetBackdrop.classList.remove('opacity-100');
     bottomSheet.classList.add('translate-y-full');
     document.body.classList.remove('no-scroll');
   }
-  btnVerPedido.addEventListener('click', abrirSheet);
-  btnCerrarSheet.addEventListener('click', cerrarSheet);
-  bottomSheetBackdrop.addEventListener('click', cerrarSheet);
-  btnSheetSeguir.addEventListener('click', cerrarSheet);
+  btnVerPedido?.addEventListener('click', abrirSheet);
+  btnCerrarSheet?.addEventListener('click', cerrarSheet);
+  bottomSheetBackdrop?.addEventListener('click', cerrarSheet);
+  btnSheetSeguir?.addEventListener('click', cerrarSheet);
 
-  let sheetStartY = 0, sheetDeltaY = 0, sheetArrastrando = false;
-  $('sheetHandle').addEventListener('touchstart', (e) => {
-    sheetArrastrando = true; sheetStartY = e.touches[0].clientY; sheetDeltaY = 0;
-    bottomSheet.style.transition = 'none';
-  }, { passive: true });
-  $('sheetHandle').addEventListener('touchmove', (e) => {
-    if (!sheetArrastrando) return;
-    sheetDeltaY = Math.max(0, e.touches[0].clientY - sheetStartY);
-    bottomSheet.style.transform = `translateY(${sheetDeltaY}px)`;
-  }, { passive: true });
-  $('sheetHandle').addEventListener('touchend', () => {
-    if (!sheetArrastrando) return;
-    sheetArrastrando = false; bottomSheet.style.transition = ''; bottomSheet.style.transform = '';
-    if (sheetDeltaY > 70) cerrarSheet();
-  });
+  const sheetHandle = $('sheetHandle');
+  if (sheetHandle && bottomSheet) {
+    let sheetStartY = 0, sheetDeltaY = 0, sheetArrastrando = false;
+    sheetHandle.addEventListener('touchstart', (e) => {
+      sheetArrastrando = true; sheetStartY = e.touches[0].clientY; sheetDeltaY = 0;
+      bottomSheet.style.transition = 'none';
+    }, { passive: true });
+    sheetHandle.addEventListener('touchmove', (e) => {
+      if (!sheetArrastrando) return;
+      sheetDeltaY = Math.max(0, e.touches[0].clientY - sheetStartY);
+      bottomSheet.style.transform = `translateY(${sheetDeltaY}px)`;
+    }, { passive: true });
+    sheetHandle.addEventListener('touchend', () => {
+      if (!sheetArrastrando) return;
+      sheetArrastrando = false; bottomSheet.style.transition = ''; bottomSheet.style.transform = '';
+      if (sheetDeltaY > 70) cerrarSheet();
+    });
+  }
 
   // ===== CARRITO =====
   function guardarCarrito() {
@@ -290,46 +319,61 @@
   }
 
   function guardarDatosEntrega() {
-    const nombre = (esMobile() ? inputNombreSheet.value : inputNombreDesktop.value).trim();
-    const direccion = (esMobile() ? inputDireccionSheet.value : inputDireccionDesktop.value).trim();
-    const telefono = (esMobile() ? inputTelefonoSheet.value : inputTelefonoDesktop.value).trim();
+    const nombre = (esMobile() ? inputNombreSheet?.value : inputNombreDesktop?.value || '').trim();
+    const direccion = (esMobile() ? inputDireccionSheet?.value : inputDireccionDesktop?.value || '').trim();
+    const telefono = (esMobile() ? inputTelefonoSheet?.value : inputTelefonoDesktop?.value || '').trim();
     try { localStorage.setItem(STORAGE_DATOS, JSON.stringify({ nombre, direccion, telefono })); } catch (err) {}
   }
   function cargarDatosEntrega() {
     try {
       const d = JSON.parse(localStorage.getItem(STORAGE_DATOS) || '{}');
-      if (d.nombre) { inputNombreSheet.value = d.nombre; inputNombreDesktop.value = d.nombre; }
-      if (d.direccion) { inputDireccionSheet.value = d.direccion; inputDireccionDesktop.value = d.direccion; }
-      if (d.telefono) { inputTelefonoSheet.value = d.telefono; inputTelefonoDesktop.value = d.telefono; }
+      if (d.nombre) {
+        if (inputNombreSheet) inputNombreSheet.value = d.nombre;
+        if (inputNombreDesktop) inputNombreDesktop.value = d.nombre;
+      }
+      if (d.direccion) {
+        if (inputDireccionSheet) inputDireccionSheet.value = d.direccion;
+        if (inputDireccionDesktop) inputDireccionDesktop.value = d.direccion;
+      }
+      if (d.telefono) {
+        if (inputTelefonoSheet) inputTelefonoSheet.value = d.telefono;
+        if (inputTelefonoDesktop) inputTelefonoDesktop.value = d.telefono;
+      }
     } catch (err) {}
   }
-  [inputNombreSheet, inputNombreDesktop].forEach(el => el.addEventListener('input', () => {
-    inputNombreSheet.value = el.value; inputNombreDesktop.value = el.value; guardarDatosEntrega();
+  [inputNombreSheet, inputNombreDesktop].filter(Boolean).forEach(el => el.addEventListener('input', () => {
+    if (inputNombreSheet) inputNombreSheet.value = el.value;
+    if (inputNombreDesktop) inputNombreDesktop.value = el.value;
+    guardarDatosEntrega();
   }));
-  [inputDireccionSheet, inputDireccionDesktop].forEach(el => el.addEventListener('input', () => {
-    inputDireccionSheet.value = el.value; inputDireccionDesktop.value = el.value; guardarDatosEntrega();
+  [inputDireccionSheet, inputDireccionDesktop].filter(Boolean).forEach(el => el.addEventListener('input', () => {
+    if (inputDireccionSheet) inputDireccionSheet.value = el.value;
+    if (inputDireccionDesktop) inputDireccionDesktop.value = el.value;
+    guardarDatosEntrega();
   }));
-  [inputTelefonoSheet, inputTelefonoDesktop].forEach(el => el.addEventListener('input', () => {
-    inputTelefonoSheet.value = el.value; inputTelefonoDesktop.value = el.value; guardarDatosEntrega();
+  [inputTelefonoSheet, inputTelefonoDesktop].filter(Boolean).forEach(el => el.addEventListener('input', () => {
+    if (inputTelefonoSheet) inputTelefonoSheet.value = el.value;
+    if (inputTelefonoDesktop) inputTelefonoDesktop.value = el.value;
+    guardarDatosEntrega();
   }));
 
   function obtenerDatosEntrega() {
     return {
-      nombre: (esMobile() ? inputNombreSheet.value : inputNombreDesktop.value).trim(),
-      direccion: (esMobile() ? inputDireccionSheet.value : inputDireccionDesktop.value).trim(),
-      telefono: (esMobile() ? inputTelefonoSheet.value : inputTelefonoDesktop.value).trim()
+      nombre: (esMobile() ? inputNombreSheet?.value : inputNombreDesktop?.value || '').trim(),
+      direccion: (esMobile() ? inputDireccionSheet?.value : inputDireccionDesktop?.value || '').trim(),
+      telefono: (esMobile() ? inputTelefonoSheet?.value : inputTelefonoDesktop?.value || '').trim()
     };
   }
   function validarDatosEntrega() {
     const { direccion, telefono } = obtenerDatosEntrega();
     if (direccion.length < 5) {
       mostrarToast('Escribe una dirección de entrega válida.');
-      if (esMobile()) { abrirSheet(); inputDireccionSheet.focus(); } else inputDireccionDesktop.focus();
+      if (esMobile()) { abrirSheet(); inputDireccionSheet?.focus(); } else inputDireccionDesktop?.focus();
       return false;
     }
     if (!/^[0-9+\s-]{6,}$/.test(telefono)) {
       mostrarToast('Escribe un teléfono de contacto válido.');
-      if (esMobile()) { abrirSheet(); inputTelefonoSheet.focus(); } else inputTelefonoDesktop.focus();
+      if (esMobile()) { abrirSheet(); inputTelefonoSheet?.focus(); } else inputTelefonoDesktop?.focus();
       return false;
     }
     return true;
@@ -404,6 +448,7 @@
   }
 
   function renderLista(ul, compacto) {
+    if (!ul) return;
     ul.innerHTML = '';
     if (carrito.length === 0) {
       const li = document.createElement('li');
@@ -421,30 +466,34 @@
     const cantidad = carrito.reduce((s, it) => s + (it.cantidad || 1), 0);
 
     renderLista(listaCarritoDesktop, false);
-    totalPagarDesktop.textContent = fmtPrecio(total);
-    desktopCantidad.textContent = `${cantidad} ítem${cantidad !== 1 ? 's' : ''}`;
+    if (totalPagarDesktop) totalPagarDesktop.textContent = fmtPrecio(total);
+    if (desktopCantidad) desktopCantidad.textContent = `${cantidad} ítem${cantidad !== 1 ? 's' : ''}`;
 
     renderLista(listaCarritoSheet, true);
-    totalPagarSheet.textContent = fmtPrecio(total);
+    if (totalPagarSheet) totalPagarSheet.textContent = fmtPrecio(total);
 
-    if (cantidad === 0) {
-      barraResumen.textContent = 'Vacío';
-      badgeCarrito.classList.add('hidden');
-    } else {
-      barraResumen.textContent = `${cantidad} ítem${cantidad !== 1 ? 's' : ''} • ${fmtPrecio(total)}`;
-      badgeCarrito.textContent = String(cantidad);
-      badgeCarrito.classList.remove('hidden');
+    if (barraResumen && badgeCarrito) {
+      if (cantidad === 0) {
+        barraResumen.textContent = 'Vacío';
+        badgeCarrito.classList.add('hidden');
+      } else {
+        barraResumen.textContent = `${cantidad} ítem${cantidad !== 1 ? 's' : ''} • ${fmtPrecio(total)}`;
+        badgeCarrito.textContent = String(cantidad);
+        badgeCarrito.classList.remove('hidden');
+      }
     }
 
-    if (total > 0) {
-      envioGratisBox.classList.remove('hidden');
-      const pct = Math.min(100, Math.round((total / MONTO_ENVIO_GRATIS) * 100));
-      envioGratisBar.style.width = pct + '%';
-      envioGratisTexto.textContent = total >= MONTO_ENVIO_GRATIS
-        ? '¡Envío gratis!'
-        : `${fmtPrecio(total)} / ${fmtPrecio(MONTO_ENVIO_GRATIS)}`;
-    } else {
-      envioGratisBox.classList.add('hidden');
+    if (envioGratisBox && envioGratisBar && envioGratisTexto) {
+      if (total > 0) {
+        envioGratisBox.classList.remove('hidden');
+        const pct = Math.min(100, Math.round((total / MONTO_ENVIO_GRATIS) * 100));
+        envioGratisBar.style.width = pct + '%';
+        envioGratisTexto.textContent = total >= MONTO_ENVIO_GRATIS
+          ? '¡Envío gratis!'
+          : `${fmtPrecio(total)} / ${fmtPrecio(MONTO_ENVIO_GRATIS)}`;
+      } else {
+        envioGratisBox.classList.add('hidden');
+      }
     }
   }
 
@@ -480,9 +529,42 @@
       }
     }
   }
-  [listaCarritoDesktop, listaCarritoSheet].forEach(ul => ul.addEventListener('click', manejarClickCarrito));
+  [listaCarritoDesktop, listaCarritoSheet].filter(Boolean).forEach(ul => ul.addEventListener('click', manejarClickCarrito));
 
-  // ===== CATÁLOGO LA CUEVITA =====
+  // ===== PARSER CSV Y CARGA DE productos.csv =====
+  function parsearCSV(texto) {
+    const filas = [];
+    let fila = [];
+    let campo = '';
+    let entreComillas = false;
+
+    for (let i = 0; i < texto.length; i++) {
+      const ch = texto[i];
+      if (ch === '"') {
+        if (entreComillas && texto[i + 1] === '"') {
+          campo += '"';
+          i++;
+        } else {
+          entreComillas = !entreComillas;
+        }
+      } else if (ch === ',' && !entreComillas) {
+        fila.push(campo.trim());
+        campo = '';
+      } else if ((ch === '\n' || ch === '\r') && !entreComillas) {
+        if (ch === '\r' && texto[i + 1] === '\n') i++;
+        fila.push(campo.trim());
+        if (fila.some(valor => valor !== '')) filas.push(fila);
+        fila = [];
+        campo = '';
+      } else {
+        campo += ch;
+      }
+    }
+    fila.push(campo.trim());
+    if (fila.some(valor => valor !== '')) filas.push(fila);
+    return filas;
+  }
+
   function normalizarProducto(p) {
     const estadoRaw = String(p.estado || 'disponible').trim().toLowerCase();
     const estado = ['pocas', 'pocas unidades', 'pocas_unidades'].includes(estadoRaw)
@@ -495,26 +577,110 @@
       imagen: esUrlSegura(p.imagen) ? p.imagen : '',
       categoria: String(p.categoria || 'General').trim(),
       descripcion: String(p.descripcion || '').trim(),
+      destacado: String(p.destacado || '').trim().toUpperCase() === 'SI' || p.destacado === true,
       estado
     };
   }
 
-  function cargarProductos() {
-    let lista = Array.isArray(window.PRODUCTOS_LA_CUEVITA)
-      ? window.PRODUCTOS_LA_CUEVITA.map(normalizarProducto).filter(p => p.id > 0 && p.nombre && p.precio > 0 && esProductoPermitido(p))
-      : [];
+  function cargarProductosDesdeCache() {
+    try {
+      const cached = JSON.parse(localStorage.getItem(CACHE_PRODUCTOS_KEY) || '[]');
+      if (Array.isArray(cached) && cached.length > 0) {
+        return cached.filter(esProductoPermitido);
+      }
+    } catch (e) {}
+    return [];
+  }
 
-    if (lista.length > 0) {
-      try { localStorage.setItem(CACHE_PRODUCTOS_KEY, JSON.stringify(lista)); } catch (e) {}
+  function mostrarEstadoCarga(texto) {
+    if (!productsGrid) return;
+    let aviso = document.getElementById('catalogoEstadoCarga');
+    if (!texto) {
+      if (aviso) aviso.remove();
+      return;
+    }
+    if (!aviso) {
+      aviso = document.createElement('div');
+      aviso.id = 'catalogoEstadoCarga';
+      aviso.className = 'col-span-full text-center py-2 text-[11px] font-semibold flex items-center justify-center gap-2';
+      aviso.style.color = 'var(--muted)';
+      productsGrid.parentNode?.insertBefore(aviso, productsGrid);
+    }
+    aviso.innerHTML = `<i class="fas fa-spinner fa-spin"></i><span>${escaparHTML(texto)}</span>`;
+  }
+
+  async function cargarProductos() {
+    const cached = cargarProductosDesdeCache();
+    if (cached.length > 0) {
+      productosCatalogo = cached;
+      renderizarProductos();
+      mostrarEstadoCarga('Actualizando catálogo…');
     } else {
-      try {
-        const cached = JSON.parse(localStorage.getItem(CACHE_PRODUCTOS_KEY) || '[]');
-        if (Array.isArray(cached)) lista = cached.filter(esProductoPermitido);
-      } catch (e) {}
+      mostrarEstadoCarga('Cargando catálogo…');
     }
 
-    productosCatalogo = lista;
-    renderizarProductos();
+    if (esConexionMuyLenta()) {
+      mostrarEstadoCarga(null);
+      if (productosCatalogo.length === 0) renderizarProductos();
+      return;
+    }
+
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), CSV_TIMEOUT_MS);
+      const res = await fetch(CSV_URL, { cache: 'no-store', signal: controller.signal });
+      clearTimeout(timeoutId);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      const texto = await res.text();
+      const filas = parsearCSV(texto);
+      if (filas.length < 2) throw new Error('CSV vacío o sin filas');
+
+      const headers = filas[0].map(h => h.trim().toLowerCase());
+      const idsVistos = new Set();
+      const lista = [];
+
+      for (let i = 1; i < filas.length; i++) {
+        const fila = filas[i];
+        const obj = {};
+        headers.forEach((h, idx) => {
+          if (idx < fila.length) obj[h] = fila[idx];
+        });
+
+        const idNum = Number.parseInt(obj.id, 10);
+        const precioNum = Number(String(obj.precio || '').replace(/[^0-9.]/g, ''));
+
+        if (!Number.isInteger(idNum) || idNum <= 0) continue;
+        if (!obj.nombre || !Number.isFinite(precioNum) || precioNum <= 0) continue;
+        if (idsVistos.has(idNum)) continue;
+
+        const prod = normalizarProducto({
+          id: idNum,
+          nombre: obj.nombre,
+          precio: precioNum,
+          imagen: obj.imagen,
+          categoria: obj.categoria,
+          descripcion: obj.descripcion,
+          destacado: obj.destacado,
+          estado: obj.estado || 'disponible'
+        });
+
+        if (!esProductoPermitido(prod)) continue;
+        idsVistos.add(idNum);
+        lista.push(prod);
+      }
+
+      if (lista.length === 0) throw new Error('No hay productos válidos en productos.csv');
+
+      productosCatalogo = lista;
+      try { localStorage.setItem(CACHE_PRODUCTOS_KEY, JSON.stringify(lista)); } catch (e) {}
+      renderizarProductos();
+    } catch (err) {
+      console.warn('No se pudo cargar ./data/productos.csv:', err);
+      if (productosCatalogo.length === 0) renderizarProductos();
+    } finally {
+      mostrarEstadoCarga(null);
+    }
   }
 
   function etiquetaEstado(estado) {
@@ -524,6 +690,7 @@
   }
 
   function renderizarProductos() {
+    if (!productsGrid) return;
     let filtrados = productosCatalogo.slice();
     if (categoriaActual !== 'todos') {
       filtrados = filtrados.filter(p => p.categoria === categoriaActual);
@@ -611,7 +778,7 @@
     });
   }
 
-  productsGrid.addEventListener('click', (e) => {
+  productsGrid?.addEventListener('click', (e) => {
     const imgBox = e.target.closest('[data-ver]');
     if (imgBox) {
       const p = productosFiltradosActuales[Number(imgBox.dataset.ver)];
@@ -626,7 +793,7 @@
   });
 
   let debounceBusqueda = null;
-  searchInput.addEventListener('input', (e) => {
+  searchInput?.addEventListener('input', (e) => {
     clearTimeout(debounceBusqueda);
     const valor = e.target.value;
     debounceBusqueda = setTimeout(() => {
@@ -635,7 +802,7 @@
     }, 200);
   });
 
-  tiendaCategorias.addEventListener('click', (e) => {
+  tiendaCategorias?.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-cat]');
     if (!btn) return;
     categoriaActual = btn.dataset.cat || 'todos';
@@ -646,33 +813,38 @@
 
   // ===== MODAL DETALLE =====
   function abrirDetalleProducto(p) {
+    if (!imageModal) return;
     productoModalActual = p;
     const fallbackImg = `https://placehold.co/400x400/b84a36/ffffff?text=${encodeURIComponent(p.nombre.slice(0, 12))}`;
-    modalImage.src = p.imagen || fallbackImg;
-    modalImage.alt = p.nombre;
-    modalImageCat.textContent = p.categoria;
-    modalImageName.textContent = p.nombre;
-    modalImageDesc.textContent = p.descripcion || 'Producto disponible en La Cuevita.';
-    modalImagePrice.textContent = fmtPrecio(p.precio);
-    modalImageStock.textContent = etiquetaEstado(p.estado);
-    modalImageStock.className = `tienda-disponibilidad ${p.estado}`;
-    modalBtnAdd.disabled = p.estado === 'agotado';
-    modalBtnAdd.innerHTML = p.estado === 'agotado'
-      ? '<i class="fas fa-ban"></i> Agotado'
-      : '<i class="fas fa-cart-plus"></i> Añadir al pedido';
+    if (modalImage) { modalImage.src = p.imagen || fallbackImg; modalImage.alt = p.nombre; }
+    if (modalImageCat) modalImageCat.textContent = p.categoria;
+    if (modalImageName) modalImageName.textContent = p.nombre;
+    if (modalImageDesc) modalImageDesc.textContent = p.descripcion || 'Producto disponible en La Cuevita.';
+    if (modalImagePrice) modalImagePrice.textContent = fmtPrecio(p.precio);
+    if (modalImageStock) {
+      modalImageStock.textContent = etiquetaEstado(p.estado);
+      modalImageStock.className = `tienda-disponibilidad ${p.estado}`;
+    }
+    if (modalBtnAdd) {
+      modalBtnAdd.disabled = p.estado === 'agotado';
+      modalBtnAdd.innerHTML = p.estado === 'agotado'
+        ? '<i class="fas fa-ban"></i> Agotado'
+        : '<i class="fas fa-cart-plus"></i> Añadir al pedido';
+    }
 
     imageModal.classList.remove('hidden');
     imageModal.classList.add('flex');
     document.body.classList.add('no-scroll');
   }
   function cerrarDetalleProducto() {
+    if (!imageModal) return;
     imageModal.classList.add('hidden');
     imageModal.classList.remove('flex');
     document.body.classList.remove('no-scroll');
   }
-  btnCerrarImagen.addEventListener('click', cerrarDetalleProducto);
-  imageModal.addEventListener('click', (e) => { if (e.target === imageModal) cerrarDetalleProducto(); });
-  modalBtnAdd.addEventListener('click', () => {
+  btnCerrarImagen?.addEventListener('click', cerrarDetalleProducto);
+  imageModal?.addEventListener('click', (e) => { if (e.target === imageModal) cerrarDetalleProducto(); });
+  modalBtnAdd?.addEventListener('click', () => {
     if (productoModalActual) {
       agregarProducto(productoModalActual, modalBtnAdd);
       cerrarDetalleProducto();
@@ -681,7 +853,7 @@
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       if (sheetAbierto) cerrarSheet();
-      if (!imageModal.classList.contains('hidden')) cerrarDetalleProducto();
+      if (imageModal && !imageModal.classList.contains('hidden')) cerrarDetalleProducto();
     }
   });
 
@@ -739,10 +911,10 @@
     mostrarToast('Pedido preparado. Revisa el texto y envíalo desde Mensajes.');
   }
 
-  btnWhatsAppDesktop.addEventListener('click', enviarPorWhatsApp);
-  btnSheetWhatsApp.addEventListener('click', enviarPorWhatsApp);
-  btnSMSDesktop.addEventListener('click', enviarPorSMS);
-  btnSheetSMS.addEventListener('click', enviarPorSMS);
+  btnWhatsAppDesktop?.addEventListener('click', enviarPorWhatsApp);
+  btnSheetWhatsApp?.addEventListener('click', enviarPorWhatsApp);
+  btnSMSDesktop?.addEventListener('click', enviarPorSMS);
+  btnSheetSMS?.addEventListener('click', enviarPorSMS);
 
   // ===== TUTORIAL =====
   const tutorialModal = $('tutorialModal');
@@ -784,51 +956,53 @@
   function mostrarPasoTutorial(idx) {
     pasoActualTut = idx;
     const paso = pasosTutorial[idx];
-    tutPasoLabel.textContent = `Paso ${idx + 1} de ${pasosTutorial.length}`;
-    tutTexto.textContent = paso.texto;
-    tutDemoNote.textContent = paso.note;
-    tutProgressFill.style.width = `${((idx + 1) / pasosTutorial.length) * 100}%`;
-    btnTutAnterior.style.visibility = idx === 0 ? 'hidden' : 'visible';
-    btnTutSiguiente.textContent = idx === pasosTutorial.length - 1 ? '¡Listo!' : 'Siguiente';
+    if (tutPasoLabel) tutPasoLabel.textContent = `Paso ${idx + 1} de ${pasosTutorial.length}`;
+    if (tutTexto) tutTexto.textContent = paso.texto;
+    if (tutDemoNote) tutDemoNote.textContent = paso.note;
+    if (tutProgressFill) tutProgressFill.style.width = `${((idx + 1) / pasosTutorial.length) * 100}%`;
+    if (btnTutAnterior) btnTutAnterior.style.visibility = idx === 0 ? 'hidden' : 'visible';
+    if (btnTutSiguiente) btnTutSiguiente.textContent = idx === pasosTutorial.length - 1 ? '¡Listo!' : 'Siguiente';
 
-    tutLiveStage.innerHTML = '';
-    paso.targets.forEach(sel => {
-      const el = document.querySelector(sel);
-      if (!el) return;
-      const copia = el.cloneNode(true);
-      copia.classList.add('tut-live-copy');
-      copia.removeAttribute('id');
-      copia.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
-      copia.querySelectorAll('button, input').forEach(n => { n.disabled = true; });
-      tutLiveStage.appendChild(copia);
-    });
+    if (tutLiveStage) {
+      tutLiveStage.innerHTML = '';
+      paso.targets.forEach(sel => {
+        const el = document.querySelector(sel);
+        if (!el) return;
+        const copia = el.cloneNode(true);
+        copia.classList.add('tut-live-copy');
+        copia.removeAttribute('id');
+        copia.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+        copia.querySelectorAll('button, input').forEach(n => { n.disabled = true; });
+        tutLiveStage.appendChild(copia);
+      });
+    }
   }
 
   function iniciarTutorial() {
     marcarTutorialVisto();
-    tutorialModal.classList.remove('visible');
-    tutorialCoach.classList.add('visible');
+    tutorialModal?.classList.remove('visible');
+    tutorialCoach?.classList.add('visible');
     document.body.classList.add('no-scroll');
     mostrarPasoTutorial(0);
   }
   function cerrarTutorial() {
-    tutorialModal.classList.remove('visible');
-    tutorialCoach.classList.remove('visible');
+    tutorialModal?.classList.remove('visible');
+    tutorialCoach?.classList.remove('visible');
     document.body.classList.remove('no-scroll');
     marcarTutorialVisto();
   }
 
-  btnTutSi.addEventListener('click', iniciarTutorial);
-  btnTutNo.addEventListener('click', cerrarTutorial);
-  btnTutCerrar.addEventListener('click', cerrarTutorial);
-  btnTutAnterior.addEventListener('click', () => { if (pasoActualTut > 0) mostrarPasoTutorial(pasoActualTut - 1); });
-  btnTutSiguiente.addEventListener('click', () => {
+  btnTutSi?.addEventListener('click', iniciarTutorial);
+  btnTutNo?.addEventListener('click', cerrarTutorial);
+  btnTutCerrar?.addEventListener('click', cerrarTutorial);
+  btnTutAnterior?.addEventListener('click', () => { if (pasoActualTut > 0) mostrarPasoTutorial(pasoActualTut - 1); });
+  btnTutSiguiente?.addEventListener('click', () => {
     if (pasoActualTut < pasosTutorial.length - 1) mostrarPasoTutorial(pasoActualTut + 1);
     else cerrarTutorial();
   });
-  btnAbrirTutorial.addEventListener('click', () => {
-    tutorialCoach.classList.remove('visible');
-    tutorialModal.classList.add('visible');
+  btnAbrirTutorial?.addEventListener('click', () => {
+    tutorialCoach?.classList.remove('visible');
+    tutorialModal?.classList.add('visible');
     document.body.classList.add('no-scroll');
   });
 
@@ -896,10 +1070,10 @@
   // ===== INICIALIZACIÓN =====
   cargarCarrito();
   cargarDatosEntrega();
-  cargarProductos();
   actualizarCarritoUI();
   verificarPedidoPendiente();
   aplicarScrollReveal();
+  cargarProductos();
 
   window.addEventListener('resize', () => {
     if (!esMobile() && sheetAbierto) cerrarSheet();
