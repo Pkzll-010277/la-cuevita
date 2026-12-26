@@ -2,219 +2,416 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tapicería Muebles a la Medida | Kikin Innovación</title>
-<meta name="description" content="Taller de tapicería especializado en muebles a medida. Retapizado, fabricación y restauración. Kikin Innovación.">
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    font-family: 'Segoe UI', Arial, sans-serif;
-    color: #333;
-    line-height: 1.6;
-    background: #faf8f5;
-  }
-  header {
-    background: #3b2f2f;
-    color: #fff;
-    padding: 20px 40px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-  }
-  header h1 { font-size: 1.4rem; letter-spacing: 1px; }
-  header nav a {
-    color: #fff;
-    text-decoration: none;
-    margin-left: 20px;
-    font-size: 0.95rem;
-    transition: color 0.3s;
-  }
-  header nav a:hover { color: #d4a373; }
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0f1a">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' https: data: blob:; connect-src 'self' https://api.open-meteo.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://wa.me sms: tel:">
 
-  .hero {
-    background: linear-gradient(rgba(59,47,47,0.7), rgba(59,47,47,0.7)),
-                url('https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1600&q=80');
-    background-size: cover;
-    background-position: center;
-    color: #fff;
-    text-align: center;
-    padding: 100px 20px;
-  }
-  .hero h2 { font-size: 2.5rem; margin-bottom: 15px; }
-  .hero p { font-size: 1.2rem; max-width: 700px; margin: 0 auto 25px; }
-  .btn {
-    display: inline-block;
-    background: #d4a373;
-    color: #fff;
-    padding: 12px 30px;
-    border-radius: 30px;
-    text-decoration: none;
-    font-weight: bold;
-    transition: background 0.3s;
-  }
-  .btn:hover { background: #b5835a; }
+<title>La Cuevita · Catálogo de Productos</title>
+<meta name="description" content="Catálogo de productos La Cuevita en Habana Vieja. Arma tu pedido y envíalo por WhatsApp o SMS incluso sin internet. Precios en pesos cubanos.">
 
-  section { padding: 60px 20px; max-width: 1100px; margin: 0 auto; }
-  section h3 {
-    font-size: 1.9rem;
-    text-align: center;
-    margin-bottom: 20px;
-    color: #3b2f2f;
-  }
-  section h3::after {
-    content: '';
-    display: block;
-    width: 60px;
-    height: 3px;
-    background: #d4a373;
-    margin: 10px auto 0;
-  }
-  .intro { text-align: center; max-width: 800px; margin: 0 auto 30px; font-size: 1.05rem; }
+<!-- Open Graph / WhatsApp -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="La Cuevita">
+<meta property="og:title" content="La Cuevita · Catálogo de Productos">
+<meta property="og:description" content="Catálogo completo en Habana Vieja. Pide por WhatsApp o SMS. Precios en pesos cubanos.">
+<meta property="og:locale" content="es_CU">
 
-  .beneficios {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 20px;
-    margin-top: 30px;
-  }
-  .beneficio {
-    background: #fff;
-    padding: 25px;
-    border-radius: 10px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
-    text-align: center;
-    border-top: 3px solid #d4a373;
-  }
-  .beneficio h4 { color: #3b2f2f; margin-bottom: 8px; }
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="La Cuevita · Catálogo de Productos">
+<meta name="twitter:description" content="Catálogo completo en Habana Vieja. Pide por WhatsApp o SMS.">
 
-  .servicios {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 25px;
-    margin-top: 30px;
-  }
-  .servicio {
-    background: #fff;
-    border-radius: 10px;
-    overflow: hidden;
-    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
-    transition: transform 0.3s;
-  }
-  .servicio:hover { transform: translateY(-5px); }
-  .servicio img {
-    width: 100%;
-    height: 180px;
-    object-fit: cover;
-  }
-  .servicio .contenido { padding: 20px; }
-  .servicio h4 { color: #3b2f2f; margin-bottom: 10px; }
+<link rel="manifest" href="./manifest.json">
 
-  .contacto { background: #3b2f2f; color: #fff; text-align: center; }
-  .contacto h3 { color: #fff; }
-  .contacto p { margin: 6px 0; font-size: 1.05rem; }
-  .contacto a { color: #d4a373; text-decoration: none; }
+<script>
+  (function () {
+    try {
+      const guardado = localStorage.getItem('lacuevita_tema');
+      const prefiereOscuro = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const esOscuro = guardado ? guardado === 'dark' : prefiereOscuro;
+      if (esOscuro) document.documentElement.classList.add('dark');
+    } catch (e) {}
+  })();
+</script>
 
-  footer {
-    background: #2a2020;
-    color: #bbb;
-    text-align: center;
-    padding: 20px;
-    font-size: 0.9rem;
-  }
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config = { darkMode: 'class' };</script>
 
-  @media (max-width: 600px) {
-    header { flex-direction: column; text-align: center; }
-    header nav { margin-top: 10px; }
-    header nav a { margin: 0 10px; }
-    .hero h2 { font-size: 1.8rem; }
-  }
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="./css/style.css">
 </head>
-<body>
+<body class="min-h-screen flex flex-col tiene-barra">
 
-<header>
-  <h1>Kikin Innovación</h1>
-  <nav>
-    <a href="#nosotros">Nosotros</a>
-    <a href="#servicios">Servicios</a>
-    <a href="#contacto">Contacto</a>
-  </nav>
+<!-- NAV -->
+<header class="sticky top-0 z-40 border-b backdrop-blur-md" style="background:color-mix(in srgb, var(--bg) 88%, transparent);border-color:var(--line)">
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+
+    <a href="#" class="flex items-center gap-2 min-w-0 flex-1">
+      <span class="w-9 h-9 rounded-full flex items-center justify-center shadow-[0_6px_18px_rgba(184,74,54,.28)] shrink-0" style="background:linear-gradient(135deg,var(--red),var(--red-2))">
+        <i class="fa-solid fa-store text-white text-xs"></i>
+      </span>
+      <span class="font-display text-base sm:text-xl tracking-wide truncate">LA <span class="text-[#ffde00]">CUEVITA</span></span>
+    </a>
+
+    <nav class="hidden md:flex items-center gap-6 text-sm font-medium" style="color:var(--muted)">
+      <a href="#catalogo" class="hover:opacity-80 transition">Catálogo</a>
+      <a href="#contacto" class="hover:opacity-80 transition">Contacto</a>
+    </nav>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <span id="climaHeader"
+            class="hidden sm:inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-full border shrink-0"
+            style="border-color:var(--line); background:var(--panel); color:var(--muted)"
+            title="Clima en Habana Vieja">
+        <i id="climaIcono" class="fa-solid fa-cloud-sun text-[#ffde00]"></i>
+        <span id="climaTemp">--°</span>
+      </span>
+
+      <span id="estadoRed" class="hidden md:inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-full border" style="border-color:var(--line); background:var(--panel); color:var(--muted)">
+        <span id="estadoRedDot" class="w-2 h-2 rounded-full bg-green-500"></span>
+        <span id="estadoRedTxt">En línea</span>
+      </span>
+
+      <a href="tel:+5356382909" class="hidden sm:inline-flex items-center gap-2 text-xs font-bold px-3.5 py-1.5 rounded-full border transition" style="border-color:var(--line);background:var(--panel)">
+        <i class="fa-solid fa-phone text-[#ffde00]"></i> 56382909
+      </a>
+
+      <button id="btnAbrirTutorial" type="button"
+        class="w-11 h-11 rounded-full flex items-center justify-center border transition active:scale-95 shrink-0"
+        style="border-color:var(--line); background:var(--panel); color:var(--txt)"
+        aria-label="Ver tutorial"
+        title="Ver guía rápida">
+        <i class="fa-solid fa-circle-question text-base"></i>
+      </button>
+
+      <button id="btnTema" type="button"
+        class="w-11 h-11 rounded-full flex items-center justify-center border transition active:scale-95 shrink-0 relative z-50"
+        style="border-color:var(--line); background:var(--panel); color:var(--txt)"
+        aria-label="Cambiar entre modo claro y oscuro"
+        title="Modo claro / oscuro">
+        <i id="iconoTema" class="fa-solid fa-moon text-base"></i>
+      </button>
+    </div>
+  </div>
 </header>
 
-<div class="hero">
-  <h2>Tapicería Muebles a la Medida</h2>
-  <p>Más de [X] años transformando tus muebles con diseño, calidad y trato cercano.</p>
-  <a href="#contacto" class="btn">Solicita presupuesto</a>
+<!-- BANNER OFFLINE -->
+<div id="bannerOffline" role="status" aria-live="polite"
+     class="sticky top-16 z-30 w-full text-center text-xs font-bold text-white px-3"
+     style="background:linear-gradient(90deg,#b45309,#d97706);box-shadow:0 4px 12px rgba(0,0,0,.25);">
+  <i class="fa-solid fa-wifi mr-1"></i> Sin internet · Puedes armar tu pedido y enviarlo por <strong>SMS</strong>
 </div>
 
-<section id="nosotros">
-  <h3>Quiénes somos</h3>
-  <p class="intro">
-    Somos un taller de tapicería especializado en la <strong>fabricación, reparación y diseño personalizado de muebles a medida</strong>. Trabajamos con hogares, negocios y espacios comerciales, creando piezas únicas que se adaptan a tu estilo y necesidades.
-  </p>
-  <p class="intro">
-    En Kikin Innovación combinamos experiencia, materiales de primera calidad y un trato cercano para renovar o transformar tus muebles. Desde un sofá antiguo con historia hasta un mueble completamente nuevo, lo dejamos impecable.
-  </p>
-</section>
-
-<section>
-  <h3>¿Por qué elegirnos?</h3>
-  <div class="beneficios">
-    <div class="beneficio"><h4>Atención cercana</h4><p>Trato profesional y personalizado.</p></div>
-    <div class="beneficio"><h4>Trabajos a medida</h4><p>Diseñados para tu espacio y estilo.</p></div>
-    <div class="beneficio"><h4>Materiales de calidad</h4><p>Telas y acabados de primera.</p></div>
-    <div class="beneficio"><h4>Especialistas</h4><p>En muebles a medida y restauración.</p></div>
-    <div class="beneficio"><h4>Presupuesto gratis</h4><p>Sin compromiso alguno.</p></div>
-  </div>
-</section>
-
-<section id="servicios">
-  <h3>Nuestros servicios</h3>
-  <p class="intro">Tapicería a medida para lo que más usas y disfrutas.</p>
-  <div class="servicios">
-    <div class="servicio">
-      <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=600&q=80" alt="Tapizado de muebles de hogar">
-      <div class="contenido">
-        <h4>Tapizado de muebles de hogar</h4>
-        <p>Retapizamos sofás, sillones, sillas, butacas y cabeceros devolviéndoles la vida.</p>
+<!-- HERO -->
+<section class="hero-bg">
+  <div class="relative max-w-7xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 pb-10 sm:pb-14">
+    <div class="max-w-2xl">
+      <div class="flex items-center gap-3 text-[10px] sm:text-xs font-bold tracking-[.2em] uppercase" style="color:var(--muted)">
+        <span class="w-7 h-px" style="background:var(--red)"></span>
+        Catálogo · Entregas · Habana Vieja
       </div>
-    </div>
-    <div class="servicio">
-      <img src="https://images.unsplash.com/photo-1567016432779-094069958ea5?auto=format&fit=crop&w=600&q=80" alt="Muebles a medida">
-      <div class="contenido">
-        <h4>Muebles a medida</h4>
-        <p>Diseñamos y fabricamos muebles personalizados para tu espacio y necesidades.</p>
-      </div>
-    </div>
-    <div class="servicio">
-      <img src="https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=600&q=80" alt="Tapizado para negocios">
-      <div class="contenido">
-        <h4>Tapizado para negocios</h4>
-        <p>Renovamos mobiliario de restaurantes, hoteles, oficinas y locales comerciales.</p>
-      </div>
-    </div>
-    <div class="servicio">
-      <img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=600&q=80" alt="Restauración de muebles clásicos">
-      <div class="contenido">
-        <h4>Restauración de clásicos</h4>
-        <p>Recuperamos piezas con historia respetando su esencia con acabado moderno.</p>
+      <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl leading-[1.05] mt-3">
+        <span class="block">Todo en un solo lugar</span>
+        <span class="block text-lg sm:text-2xl lg:text-3xl mt-1.5 font-normal tracking-normal" style="color:var(--muted)">catálogo de productos La Cuevita</span>
+      </h1>
+      <p class="mt-4 max-w-xl text-xs sm:text-sm leading-relaxed" style="color:var(--muted)">
+        Explora nuestro catálogo actualizado, filtra por categoría, arma tu pedido y envíalo por WhatsApp o SMS. Precios en pesos cubanos. Entrega en bicicleta en Habana Vieja.
+      </p>
+      <div class="mt-5 flex flex-wrap items-center gap-3">
+        <a href="#catalogo" id="btnEmpezar" class="btn-touch cta-red text-white font-extrabold px-6 py-3 rounded-xl flex items-center gap-2 transition text-sm">
+          <i class="fa-solid fa-bag-shopping"></i> Explorar catálogo
+        </a>
+        <a href="#contacto" class="btn-touch inline-flex items-center gap-2 px-4 py-3 rounded-xl border text-xs sm:text-sm font-bold transition" style="border-color:var(--line);background:var(--panel)">
+          <i class="fa-solid fa-location-dot text-[#ffde00]"></i> Ubicación y horario
+        </a>
       </div>
     </div>
   </div>
 </section>
 
-<section id="contacto" class="contacto">
-  <h3>Contacto</h3>
-  <p>📞 Teléfono: <a href="tel:+34XXXXXXXXX">[tu número]</a></p>
-  <p>📧 Email: <a href="mailto:info@kikininnovacion.com">[tu email]</a></p>
-  <p>📍 Ubicación: [tu dirección]</p>
-  <p>🕐 Horario: [tu horario]</p>
-</section>
+<!-- CATÁLOGO Y CARRITO -->
+<main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 sm:py-10">
+  <div class="flex flex-col lg:flex-row lg:items-start gap-6">
 
-<footer>
-  <p>© 2025 Kikin Innovación — Tapicería Muebles a la Medida. Todos los derechos reservados.</p>
+    <!-- CATÁLOGO LA CUEVITA -->
+    <section id="catalogo" class="flex-1 min-w-0">
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-4">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl tracking-wide">Catálogo La Cuevita</h2>
+          <p class="text-xs sm:text-sm" style="color:var(--muted)">Añade productos a tu pedido. Mínimo de compra: $500.</p>
+        </div>
+        <span id="contadorResultados" class="text-xs font-semibold" style="color:var(--muted)"></span>
+      </div>
+
+      <div class="rounded-xl p-3 border mb-4" style="background:var(--panel);border-color:var(--line)">
+        <div class="relative">
+          <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-xs" style="color:var(--muted)"></i>
+          <input type="text" id="searchInput" placeholder="Buscar productos en La Cuevita..."
+                 class="input-entrega" style="padding-left:2.2rem" aria-label="Buscar productos">
+        </div>
+        <div class="fade-edge mt-3">
+          <div class="chips-scroll" id="tiendaCategorias">
+            <button class="tienda-cat-btn active" data-cat="todos">Todos</button>
+            <button class="tienda-cat-btn" data-cat="Alimentos y conservas">Alimentos</button>
+            <button class="tienda-cat-btn" data-cat="Snacks y golosinas">Snacks</button>
+            <button class="tienda-cat-btn" data-cat="Higiene personal">Higiene</button>
+            <button class="tienda-cat-btn" data-cat="Perfumes y desodorantes">Perfumes</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="productsGrid" class="tienda-grid">
+        <div class="col-span-full text-center py-10" style="color:var(--muted)">
+          <i class="fas fa-spinner fa-spin text-3xl"></i>
+          <p class="mt-2 text-sm">Cargando productos…</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TARJETA PEDIDO DESKTOP -->
+    <aside class="hidden lg:block w-[360px] shrink-0 sticky top-20">
+      <div class="order-card rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="font-display text-lg">Tu pedido</h3>
+          <span class="text-xs" style="color:var(--muted)" id="desktopCantidad">0 ítems</span>
+        </div>
+
+        <div id="envioGratisBox" class="hidden mb-2">
+          <div class="flex justify-between text-[11px] mb-1">
+            <span style="color:var(--muted)">Envío gratis</span>
+            <span id="envioGratisTexto" class="text-[#ffde00] font-bold">$0 / $3,000</span>
+          </div>
+          <div class="h-1.5 rounded-full overflow-hidden" style="background:var(--panel-2)">
+            <div id="envioGratisBar" class="h-full bg-gradient-to-r from-[#c28a35] to-[#b84a36] transition-all duration-500" style="width:0%"></div>
+          </div>
+        </div>
+
+        <ul class="space-y-1.5 max-h-[260px] overflow-y-auto pr-1" id="listaCarritoDesktop">
+          <li class="text-xs text-center py-5" style="color:var(--muted)">Aún no has agregado productos.</li>
+        </ul>
+
+        <div class="mt-3 pt-3 border-t flex justify-between items-center" style="border-color:var(--line)">
+          <span class="text-xs font-semibold" style="color:var(--muted)">Total</span>
+          <span id="totalPagarDesktop" class="font-display text-xl">$0</span>
+        </div>
+
+        <div class="mt-3 space-y-1.5">
+          <input id="inputNombreDesktop" class="input-entrega" type="text" placeholder="Nombre (opcional)" autocomplete="name">
+          <input id="inputDireccionDesktop" class="input-entrega" type="text" placeholder="Dirección de entrega *" autocomplete="street-address">
+          <input id="inputTelefonoDesktop" class="input-entrega" type="tel" placeholder="Teléfono de contacto *" autocomplete="tel">
+        </div>
+
+        <button id="btnWhatsAppDesktop" class="w-full mt-3 bg-[#25D366] hover:bg-[#20bd5a] text-white font-extrabold py-2.5 rounded-xl transition flex items-center justify-center gap-2 btn-touch text-sm">
+          <i class="fa-brands fa-whatsapp text-base"></i> <span id="btnWhatsAppDesktopTxt">Enviar pedido por WhatsApp</span>
+        </button>
+        <button id="btnSMSDesktop" class="w-full mt-2 btn-sms text-white font-extrabold py-2.5 rounded-xl transition flex items-center justify-center gap-2 btn-touch text-sm">
+          <i class="fa-solid fa-comment-sms text-base"></i> Enviar por SMS
+        </button>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<!-- BARRA FIJA INFERIOR (MÓVIL) -->
+<div id="barraPedido" class="lg:hidden fixed bottom-0 left-0 right-0 z-40 border-t px-2.5 pt-2.5 pb-2.5 shadow-[0_-8px_24px_rgba(0,0,0,.18)]" style="background:var(--bg);border-color:var(--line)">
+  <div class="flex items-center gap-2">
+    <button id="btnVerPedido" class="relative flex-1 min-w-0 rounded-xl px-3 py-2.5 text-left transition btn-touch border" style="background:var(--panel);border-color:var(--line);color:var(--txt)">
+      <span class="block text-[10px] font-bold uppercase tracking-wide" style="color:var(--muted)">Tu pedido en La Cuevita</span>
+      <span class="block font-extrabold text-sm leading-tight truncate" id="barraResumen">Vacío</span>
+      <span id="badgeCarrito" class="hidden absolute -top-1.5 -right-1.5 text-white text-[10px] font-extrabold min-w-[18px] h-[18px] rounded-full flex items-center justify-center px-1 shadow" style="background:var(--red)">0</span>
+    </button>
+  </div>
+</div>
+
+<!-- BOTTOM SHEET (MÓVIL) -->
+<div id="bottomSheetBackdrop" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 opacity-0 pointer-events-none transition-opacity duration-300 lg:hidden"></div>
+<div id="bottomSheet" class="fixed left-0 right-0 bottom-0 z-50 lg:hidden translate-y-full rounded-t-3xl border-t shadow-[0_-12px_40px_rgba(0,0,0,.35)] flex flex-col max-h-[90vh]" style="background:var(--bg-2);border-color:var(--line)" role="dialog" aria-modal="true" aria-labelledby="sheetTitulo">
+  <div class="pt-2 pb-1 flex justify-center cursor-grab" id="sheetHandle">
+    <div class="w-12 h-1.5 rounded-full" style="background:var(--line)"></div>
+  </div>
+  <div class="px-4 pb-2 flex items-center justify-between border-b" style="border-color:var(--line)">
+    <h3 id="sheetTitulo" class="font-display text-lg flex items-center gap-2">
+      <i class="fa-solid fa-receipt" style="color:var(--red)"></i> Tu pedido
+    </h3>
+    <button id="btnCerrarSheet" class="w-8 h-8 rounded-full border flex items-center justify-center btn-touch" style="background:var(--panel);border-color:var(--line)" aria-label="Cerrar pedido">
+      <i class="fa-solid fa-xmark text-sm"></i>
+    </button>
+  </div>
+
+  <div class="sheet-body flex-1 overflow-y-auto px-4 py-3">
+    <ul class="space-y-2" id="listaCarritoSheet">
+      <li class="py-4 text-center font-semibold text-sm" style="color:var(--muted)">Aún no has agregado productos.</li>
+    </ul>
+
+    <div class="mt-4 rounded-xl p-3 border" style="background:var(--panel);border-color:var(--line)">
+      <h4 class="font-display text-sm mb-2 flex items-center gap-2">
+        <i class="fa-solid fa-location-dot" style="color:var(--red)"></i> Datos de entrega
+      </h4>
+      <div class="flex flex-col gap-2">
+        <input id="inputNombreSheet" class="input-entrega" type="text" placeholder="Nombre (opcional)" autocomplete="name">
+        <input id="inputDireccionSheet" class="input-entrega" type="text" placeholder="Dirección de entrega *" autocomplete="street-address">
+        <input id="inputTelefonoSheet" class="input-entrega" type="tel" placeholder="Teléfono de contacto *" autocomplete="tel">
+      </div>
+    </div>
+  </div>
+
+  <div class="px-4 pt-3 pb-4 border-t" style="border-color:var(--line);background:var(--bg-2)">
+    <div class="flex justify-between items-center text-base font-extrabold mb-2">
+      <span class="text-xs" style="color:var(--muted)">Total</span>
+      <span id="totalPagarSheet" class="font-display text-xl">$0</span>
+    </div>
+    <div class="flex flex-col gap-2">
+      <button id="btnSheetWhatsApp" class="w-full bg-[#25D366] hover:bg-[#20bd5a] text-white font-extrabold py-3 rounded-xl transition flex items-center justify-center gap-2 btn-touch text-sm">
+        <i class="fa-brands fa-whatsapp text-base"></i> <span id="btnSheetWhatsAppTxt">Enviar pedido por WhatsApp</span>
+      </button>
+      <button id="btnSheetSMS" class="w-full btn-sms text-white font-extrabold py-3 rounded-xl transition flex items-center justify-center gap-2 btn-touch text-sm">
+        <i class="fa-solid fa-comment-sms text-base"></i> Enviar por SMS
+      </button>
+      <button id="btnSheetSeguir" class="w-full border font-bold py-2.5 rounded-xl transition btn-touch text-sm" style="background:var(--panel);border-color:var(--line);color:var(--txt)">
+        <i class="fa-solid fa-plus mr-1"></i> Seguir comprando
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" role="status" aria-live="polite" class="fixed top-16 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full font-bold shadow-2xl border opacity-0 pointer-events-none z-[60] flex items-center gap-2 max-w-[92vw] text-sm" style="background:var(--panel);border-color:var(--line);color:var(--txt)">
+  <i class="fa-solid fa-circle-check text-[#25D366]"></i>
+  <span id="toastMsg" class="truncate">Producto agregado</span>
+  <button id="toastAccion" class="hidden ml-1 bg-[#ffde00] text-[#0a0f1a] font-extrabold px-2.5 py-0.5 rounded-full text-[11px]">Ver pedido</button>
+</div>
+
+<!-- BANNER PEDIDO PENDIENTE -->
+<div id="bannerPendiente" role="status" aria-live="polite">
+  <i class="fa-solid fa-paper-plane text-[#ffde00]"></i>
+  <span id="bannerPendienteTxt">Tienes un pedido preparado para enviar.</span>
+  <button id="bannerPendienteBtn" class="cta-red text-white text-xs font-extrabold px-3 py-1.5 rounded-full">Abrir WhatsApp</button>
+  <button id="bannerPendienteConfirmBtn" type="button" class="text-xs font-bold px-2 py-1.5 rounded-full border" style="border-color:var(--line)">Ya lo envié</button>
+</div>
+
+<!-- MODAL DETALLE / IMAGEN -->
+<div id="imageModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[70] hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modalImageName">
+  <div class="relative max-w-[92vw] w-[420px] max-h-[90vh] overflow-y-auto rounded-2xl p-4 shadow-2xl border" style="background:var(--panel);border-color:var(--line)">
+    <button id="btnCerrarImagen" type="button" class="absolute top-3 right-3 w-9 h-9 rounded-full border flex items-center justify-center" style="background:var(--panel-2);border-color:var(--line);color:var(--txt)" aria-label="Cerrar detalle">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+    <div class="bg-white rounded-xl p-2 flex items-center justify-center">
+      <img id="modalImage" src="" alt="" class="max-w-full max-h-[52vh] object-contain rounded-lg">
+    </div>
+    <p id="modalImageCat" class="text-[11px] font-bold uppercase tracking-wider mt-3" style="color:var(--red)"></p>
+    <h3 id="modalImageName" class="text-lg font-bold mt-0.5"></h3>
+    <p id="modalImageDesc" class="text-xs mt-1" style="color:var(--muted)"></p>
+    <div class="flex items-center justify-between mt-3">
+      <span id="modalImagePrice" class="text-xl font-extrabold" style="color:var(--accent-text)"></span>
+      <span id="modalImageStock" class="text-xs font-bold px-2.5 py-1 rounded-full"></span>
+    </div>
+    <button id="modalBtnAdd" type="button" class="tienda-btn-add mt-4 py-2.5 text-sm">
+      <i class="fas fa-cart-plus"></i> Añadir al pedido
+    </button>
+  </div>
+</div>
+
+<!-- MODAL BIENVENIDA TUTORIAL -->
+<div id="tutorialModal" role="dialog" aria-modal="true" aria-labelledby="tutTitulo">
+  <div id="tutorialCard">
+    <div class="w-16 h-16 rounded-full mx-auto flex items-center justify-center mb-3 text-white text-2xl shadow-lg" style="background:linear-gradient(135deg,var(--red),var(--red-2))">
+      <i class="fa-solid fa-store"></i>
+    </div>
+    <h3 id="tutTitulo" class="font-display text-2xl tracking-wide">¡Bienvenido a La Cuevita!</h3>
+    <p class="text-xs sm:text-sm mt-1.5 leading-relaxed" style="color:var(--muted)">
+      ¿Quieres una guía rápida, paso a paso, para buscar productos, armar tu pedido y enviarlo por WhatsApp o SMS?
+    </p>
+    <div class="mt-4 flex flex-col gap-2">
+      <button id="btnTutSi" type="button" class="w-full cta-red text-white font-extrabold py-2.5 rounded-xl text-sm btn-touch">
+        Sí, enséñame
+      </button>
+      <button id="btnTutNo" type="button" class="w-full border font-bold py-2.5 rounded-xl text-sm btn-touch"
+              style="background:var(--panel-2); border-color:var(--line); color:var(--txt)">
+        No, gracias (ya sé pedir)
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TUTORIAL PASO A PASO -->
+<div id="tutorialCoach" role="status" aria-live="polite">
+  <div class="coach-header">
+    <div class="w-12 h-12 rounded-full flex items-center justify-center text-white shrink-0" style="background:var(--red)">
+      <i class="fa-solid fa-compass text-lg"></i>
+    </div>
+    <div class="min-w-0 flex-1">
+      <div class="text-[10px] font-extrabold uppercase tracking-wider" style="color:var(--red)">
+        La Cuevita · <span id="tutPasoLabel">Paso 1 de 3</span>
+      </div>
+      <div class="text-xs font-bold truncate" style="color:var(--muted)">Guía paso a paso</div>
+    </div>
+    <button id="btnTutCerrar" type="button" class="w-8 h-8 rounded-full border flex items-center justify-center text-xs opacity-80 hover:opacity-100"
+            style="border-color:var(--line)" aria-label="Cerrar tutorial">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+  <div class="tut-progress" aria-label="Progreso del tutorial">
+    <div id="tutProgressFill" class="tut-progress-fill"></div>
+  </div>
+  <div id="tutDemo" class="tut-demo" aria-live="polite">
+    <div class="tut-demo-label">Así aparece en La Cuevita</div>
+    <div id="tutLiveStage" class="tut-live-stage"></div>
+    <div id="tutDemoNote" class="tut-demo-note">Vista de ejemplo con elementos reales del catálogo.</div>
+  </div>
+  <div class="coach-bubble">
+    <p id="tutTexto"></p>
+  </div>
+  <div class="flex items-center justify-between gap-2">
+    <button id="btnTutAnterior" type="button" class="text-[11px] font-bold px-2.5 py-1.5 rounded-lg border"
+            style="border-color:var(--line);color:var(--muted)">Atrás</button>
+    <button id="btnTutSiguiente" type="button" class="text-[11px] font-extrabold px-3.5 py-1.5 rounded-lg text-white cta-red">
+      Siguiente
+    </button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer id="contacto" class="border-t mt-8" style="background:var(--panel);border-color:var(--line)">
+  <div class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-3 gap-6 text-center md:text-left">
+    <div>
+      <div class="flex items-center justify-center md:justify-start gap-2.5 mb-2">
+        <div class="text-white w-9 h-9 rounded-full flex items-center justify-center text-sm" style="background:var(--red)">
+          <i class="fa-solid fa-store"></i>
+        </div>
+        <h3 class="font-display text-lg tracking-wide">LA CUEVITA</h3>
+      </div>
+      <p class="text-xs leading-relaxed" style="color:var(--muted)">Catálogo de productos La Cuevita. Entrega en bicicleta en Habana Vieja. Precios en pesos cubanos.</p>
+    </div>
+    <div class="space-y-2">
+      <h4 class="font-display text-base text-[#ffde00] tracking-wide">Visítanos</h4>
+      <p class="text-xs flex items-start justify-center md:justify-start gap-2" style="color:var(--muted)">
+        <i class="fa-solid fa-location-dot text-[#ffde00] mt-0.5"></i>
+        <span>Calle Curazao #26 entre Luz y Acosta. Habana Vieja.</span>
+      </p>
+      <p class="text-xs flex items-center justify-center md:justify-start gap-2" style="color:var(--muted)">
+        <i class="fa-solid fa-clock text-[#ffde00]"></i>
+        <span>Todos los días, 8 am – 8 pm</span>
+      </p>
+    </div>
+    <div class="space-y-2">
+      <h4 class="font-display text-base text-[#ffde00] tracking-wide">¡Haz tu pedido!</h4>
+      <div class="flex flex-col items-center md:items-start gap-1.5 text-xs font-bold">
+        <a href="tel:+5356382909" class="hover:opacity-80 transition flex items-center gap-2">
+          <i class="fa-solid fa-phone text-[#0a0f1a] bg-[#ffde00] w-5 h-5 rounded-full flex items-center justify-center text-[10px]"></i> 56382909
+        </a>
+      </div>
+      <p class="text-[10px]" style="color:var(--muted)">Único teléfono de contacto · Precios en pesos cubanos</p>
+    </div>
+  </div>
+  <div class="border-t text-center py-2.5 text-[11px]" style="border-color:var(--line);color:var(--muted)">
+    © 2026 La Cuevita · Habana Vieja.
+  </div>
 </footer>
 
+<script src="./data/productos.js"></script>
+<script src="./js/app.js"></script>
 </body>
 </html>
