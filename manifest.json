@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "La Cuevita",
+  "short_name": "La Cuevita",
+  "description": "Catálogo de productos La Cuevita",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#171816",
+  "theme_color": "#171816",
+  "icons": [
+    { "src": "./img/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
