@@ -181,12 +181,19 @@ body.tiene-barra { padding-bottom: 88px; }
   background: var(--bg-2);
   display: flex; align-items: center; justify-content: center;
   overflow: hidden; cursor: pointer;
+  padding: 0.15rem;
 }
 .tienda-card .tienda-img img {
-  max-width: 92%; max-height: 92%; object-fit: contain; padding: 0.4rem;
+  width: 100%;
+  height: 100%;
+  max-width: 98%;
+  max-height: 98%;
+  object-fit: contain;
+  padding: 0.05rem;
+  transform: scale(1.06);
   transition: transform 0.3s ease;
 }
-.tienda-card:hover .tienda-img img { transform: scale(1.05); }
+.tienda-card:hover .tienda-img img { transform: scale(1.12); }
 .tienda-info { padding: 0.8rem; }
 .tienda-cat { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--red); }
 .tienda-nombre {
@@ -224,7 +231,6 @@ body.tiene-barra { padding-bottom: 88px; }
   white-space: nowrap; transition: all 0.2s ease;
 }
 .tienda-cat-btn.active { background: var(--txt); color: var(--bg); border-color: var(--txt); }
-
 /* ===== TUTORIAL ===== */
 #tutorialModal {
   position: fixed; inset: 0; z-index: 80;
