@@ -398,12 +398,12 @@
     detalle.className = 'flex items-center gap-2.5 min-w-0';
 
     const img = document.createElement('img');
-    img.src = esUrlSegura(item.imagen) ? item.imagen : 'https://placehold.co/100x100/b84a36/ffffff?text=LC';
+    img.src = esUrlSegura(item.imagen) ? item.imagen : './img/producto-placeholder.svg';
     img.alt = item.nombreBase;
     img.width = 40; img.height = 40; img.decoding = 'async';
     img.className = 'w-9 h-9 object-cover rounded-lg border shrink-0';
     img.style.borderColor = 'var(--line)';
-    img.onerror = function () { this.onerror = null; this.src = 'https://placehold.co/100x100/b84a36/ffffff?text=LC'; };
+    img.onerror = function () { this.onerror = null; this.src = './img/producto-placeholder.svg'; };
 
     const texto = document.createElement('div');
     texto.className = 'min-w-0';
@@ -734,14 +734,14 @@
       const nombreSafe = escaparHTML(p.nombre);
       const catSafe = escaparHTML(p.categoria);
       const descSafe = escaparHTML(p.descripcion);
-      const fallbackImg = `https://placehold.co/300x300/b84a36/ffffff?text=${encodeURIComponent(p.nombre.slice(0, 12))}`;
+      const fallbackImg = './img/producto-placeholder.svg';
       const imgUrl = p.imagen || fallbackImg;
       return `
         <article class="tienda-card" data-idx="${i}">
           <div class="tienda-img" data-ver="${i}">
             <img src="${escaparHTML(imgUrl)}" alt="${nombreSafe}"
                  width="200" height="200" loading="lazy" decoding="async"
-                 onerror="this.onerror=null;this.src='https://placehold.co/300x300/b84a36/ffffff?text=Producto'">
+                 onerror="this.onerror=null;this.src='./img/producto-placeholder.svg'">
           </div>
           <div class="tienda-info">
             <div class="tienda-cat">${catSafe}</div>
@@ -826,7 +826,7 @@
   function abrirDetalleProducto(p) {
     if (!imageModal) return;
     productoModalActual = p;
-    const fallbackImg = `https://placehold.co/400x400/b84a36/ffffff?text=${encodeURIComponent(p.nombre.slice(0, 12))}`;
+    const fallbackImg = './img/producto-placeholder.svg';
     if (modalImage) { modalImage.src = p.imagen || fallbackImg; modalImage.alt = p.nombre; }
     if (modalImageCat) modalImageCat.textContent = p.categoria;
     if (modalImageName) modalImageName.textContent = p.nombre;
